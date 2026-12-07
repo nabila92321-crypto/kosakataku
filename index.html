@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOSAKATAKU - Kamus</title>
+<style>
+body{margin:0;background:#f8fafc;font-family:sans-serif}
+header{background:#1e7a4a;color:white;padding:20px;text-align:center}
+header h1{margin:0}
+.box{background:white;margin:14px;padding:16px;border-radius:16px}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:12px;background:#1e7a4a;color:white;border:none;border-radius:10px;font-size:16px;font-weight:bold}
+.item{background:#f0f7f2;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.arab{font-size:22px;text-align:right;direction:rtl}
+.hapus{background:#ef4444;color:white;border:none;padding:6px 10px;border-radius:8px;width:auto;font-size:13px}
+small{color:#888}
+</style>
+</head>
+<body>
+<header><h1>🌿 KOSAKATAKU</h1><p>Kamus Sehari-hari - 50 Kata</p></header>
+<div class="box">
+<p><b>🔍 Cari di Kamus</b></p>
+<input id="cari" placeholder="Ketik: buku, pena, meja..." oninput="tampil()">
+<p><small>Total: <span id="jumlah">0</span> kata</small></p>
+</div>
+<div class="box">
+<p><b>+ Tambah Kata Baru</b></p>
+<input id="kata" placeholder="Kata Arab: Contoh كِتَابٌ">
+<input id="arti" placeholder="Artinya: Contoh Buku">
+<br><br>
+<button onclick="tambah()">+ Tambah ke Kamus</button>
+</div>
+<div class="box"><div id="daftar"></div></div>
+<script>
+let bawaan = [
+["كِتَابٌ","Buku"],["قَلَمٌ","Pena / Pulpen"],["مِسْطَرَةٌ","Penggaris"],["مِمْحَاةٌ","Penghapus"],["طَاوِلَةٌ","Meja"],["كُرْسِيٌّ","Kursi"],["بَابٌ","Pintu"],["نَافِذَةٌ","Jendela"],["بَيْتٌ","Rumah"],["مَدْرَسَةٌ","Sekolah"],["مَسْجِدٌ","Masjid"],["مُعَلِّمٌ","Guru laki-laki"],["مُعَلِّمَةٌ","Guru perempuan"],["تِلْمِيذٌ","Murid"],["صَدِيقٌ","Teman"],["أُمٌّ","Ibu"],["أَبٌ","Ayah"],["أَخٌ","Saudara laki-laki"],["أُخْتٌ","Saudara perempuan"],["مَاءٌ","Air"],["خُبْزٌ","Roti"],["لَبَنٌ","Susu"],["شَايٌ","Teh"],["قَهْوَةٌ","Kopi"],["تُفَّاحٌ","Apel"],["مَوْزٌ","Pisang"],["بُرْتُقَالٌ","Jeruk"],["سَمَكٌ","Ikan"],["لَحْمٌ","Daging"],["أَرُزٌّ","Nasi"],["شَمْسٌ","Matahari"],["قَمَرٌ","Bulan"],["نَجْمٌ","Bintang"],["سَمَاءٌ","Langit"],["أَرْضٌ","Bumi"],["بَحْرٌ","Laut"],["نَهْرٌ","Sungai"],["جَبَلٌ","Gunung"],["شَجَرَةٌ","Pohon"],["وَرْدَةٌ","Bunga mawar"],["قِطٌّ","Kucing"],["كَلْبٌ","Anjing"],["طَائِرٌ","Burung"],["حِصَانٌ","Kuda"],["يَوْمٌ","Hari"],["لَيْلٌ","Malam"],["صَبَاحٌ","Pagi"],["مَسَاءٌ","Sore"],["عِلْمٌ","Ilmu"],["كَلَامٌ","Pembicaraan"],["قَلْبٌ","Hati"]
+];
+let data = JSON.parse(localStorage.getItem('kosakataku_kamus') || 'null');
+if(!data){ data = bawaan.map(x=>({kata:x[0], arti:x[1]})); localStorage.setItem('kosakataku_kamus', JSON.stringify(data)); }
+function simpan(){ localStorage.setItem('kosakataku_kamus', JSON.stringify(data)); }
+function tambah(){
+  let k=document.getElementById('kata').value.trim();
+  let a=document.getElementById('arti').value.trim();
+  if(k==""||a==""){alert("Isi dulu Kata dan Artinya ya kak");return;}
+  data.unshift({kata:k,arti:a}); simpan();
+  document.getElementById('kata').value=""; document.getElementById('arti').value=""; tampil();
+  alert("Berhasil ditambah ke kamus!");
+}
+function hapus(i){ if(confirm("Hapus kata ini?")){ data.splice(i,1); simpan(); tampil(); } }
+function tampil(){
+  let cari=document.getElementById('cari').value.toLowerCase();
+  let d=document.getElementById('daftar'); d.innerHTML="";
+  document.getElementById('jumlah').innerText=data.length;
+  let list=data.filter(x=>(x.kata+" "+x.arti).toLowerCase().includes(cari));
+  if(list.length==0){ d.innerHTML="<p><small>Tidak ketemu. Coba kata lain ya kak.</small></p>"; return; }
+  list.forEach(x=>{
+    let idx=data.indexOf(x);
+    let div=document.createElement('div'); div.className='item';
+    div.innerHTML="<div><div class='arab'><b>"+x.kata+"</b></div><div>"+x.arti+"</div></div><button class='hapus' onclick='hapus("+idx+")'>Hapus</button>";
+    d.appendChild(div);
+  });
+}
+tampil();
+</script>
+</body>
+</html>
